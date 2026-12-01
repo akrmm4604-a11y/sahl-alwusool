@@ -181,7 +181,7 @@
                             dir="ltr"
                             title="اضغط لنسخ رابط المنصة"
                         >
-                            <span>sahl-alwusul.netlify.app</span>
+                            <span>sahl-alwusool.akrmm4604.workers.dev</span>
                             <span class="text-[10px] bg-white px-1.5 py-0.5 rounded-md border border-blue-200 text-blue-700" dir="rtl">نسخ</span>
                         </button>
                         <span class="text-blue-200">|</span>
@@ -219,7 +219,7 @@
                             id="ownerAdminBtn"
                             type="button"
                             onclick="openAdminModal()"
-                            class="hidden inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-extrabold transition cursor-pointer"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-extrabold transition cursor-pointer"
                         >
                             <span>الإدارة</span>
                             <span id="pendingCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">0</span>
@@ -1583,7 +1583,7 @@
 
             const PLATFORM_CONFIG = {
                 name: "سهل الوصول",
-                shortUrl: "https://sahl-alwusul.netlify.app",
+                shortUrl: "https://sahl-alwusool.akrmm4604.workers.dev",
                 ownerAdminKey: "sahl2026",
                 defaultAdminEmail: "Akrmm4604@gmail.com",
                 defaultAdminCode: "334455ff",
@@ -1599,18 +1599,18 @@
             };
 
             const STORAGE_KEYS = {
-                published: "sahl_alwusool_pub_v20",
-                pending: "sahl_alwusool_pend_v20",
-                orders: "sahl_alwusool_ord_v20",
-                notices: "sahl_alwusool_not_v20",
-                likes: "sahl_alwusool_likes_v20",
-                userLikedKeys: "sahl_alwusool_user_likes_v20",
-                featuredStores: "sahl_alwusool_featured_v20",
-                deletedIds: "sahl_alwusool_deleted_ids_v20",
-                adminEmail: "sahl_alwusool_adm_email_v20",
-                adminPasscode: "sahl_alwusool_pass_v20",
-                adminSession: "sahl_alwusool_adm_sess_v20",
-                ownerButtonUnlocked: "sahl_alwusool_owner_btn_v20"
+                published: "sahl_alwusool_pub_v21",
+                pending: "sahl_alwusool_pend_v21",
+                orders: "sahl_alwusool_ord_v21",
+                notices: "sahl_alwusool_not_v21",
+                likes: "sahl_alwusool_likes_v21",
+                userLikedKeys: "sahl_alwusool_user_likes_v21",
+                featuredStores: "sahl_alwusool_featured_v21",
+                deletedIds: "sahl_alwusool_deleted_ids_v21",
+                adminEmail: "sahl_alwusool_adm_email_v21",
+                adminPasscode: "sahl_alwusool_pass_v21",
+                adminSession: "sahl_alwusool_adm_sess_v21",
+                ownerButtonUnlocked: "sahl_alwusool_owner_btn_v21"
             };
 
             const CATEGORIES = [
@@ -2104,7 +2104,7 @@
                 adminEmail: PLATFORM_CONFIG.defaultAdminEmail,
                 adminPasscode: PLATFORM_CONFIG.defaultAdminCode,
                 isAdminAuthenticated: false,
-                isOwnerButtonVisible: false,
+                isOwnerButtonVisible: true,
                 publishedAds: [],
                 pendingAds: [],
                 orderLogs: [],
@@ -2197,15 +2197,12 @@
                     const savedCode = localStorage.getItem(STORAGE_KEYS.adminPasscode);
                     if (savedEmail && savedEmail.trim()) state.adminEmail = savedEmail.trim();
                     if (savedCode && savedCode.trim()) state.adminPasscode = savedCode.trim();
-                    if (localStorage.getItem(STORAGE_KEYS.ownerButtonUnlocked) === "true") {
-                        state.isOwnerButtonVisible = true;
-                    }
                     if (sessionStorage.getItem(STORAGE_KEYS.adminSession) === "true") {
                         state.isAdminAuthenticated = true;
-                        state.isOwnerButtonVisible = true;
                     }
                 } catch (_err) {}
 
+                state.isOwnerButtonVisible = true;
                 checkOwnerSecretFromUrl();
                 syncOwnerAdminButtonVisibility();
             }
@@ -2911,7 +2908,7 @@
                 ctx.fillStyle = "#0F294A";
                 ctx.textAlign = "left";
                 ctx.font = "800 22px Tajawal, sans-serif";
-                ctx.fillText("sahl-alwusul.netlify.app", 114, 926);
+                ctx.fillText("sahl-alwusool.akrmm4604.workers.dev", 114, 926);
 
                 const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
                 const sellerUrl = buildPersonalSellerUrl(getAdvertiserKey(ad));
@@ -3152,7 +3149,7 @@
             function startBrandLongPress() {
                 cancelBrandLongPress();
                 state.brandLongPressTimer = setTimeout(() => {
-                    revealOwnerAdminButton("تم إظهار زر الإدارة");
+                    revealOwnerAdminButton("زر الإدارة مفعّل");
                 }, 2000);
             }
 
@@ -5293,50 +5290,41 @@
 
                 window.getSahlRecords = async function (colName) {
                     const snap = await db.collection(String(colName)).get();
-                    const items = [];
+                    const list = [];
                     snap.forEach((doc) => {
-                        const data = doc.data();
-                        if (data && typeof data === "object") {
-                            items.push({ ...data, docId: doc.id });
-                        }
+                        list.push({ ...(doc.data() || {}), docId: doc.id });
                     });
-                    return items;
+                    return list;
                 };
 
                 READ_PUBLISHED_COLS.forEach((colName) => {
-                    db.collection(colName).onSnapshot(function () {
-                        window.dispatchEvent(new CustomEvent("sahl:remote-published", { detail: { collection: colName } }));
-                    }, function () {});
+                    db.collection(colName).onSnapshot(
+                        function () {
+                            window.dispatchEvent(new CustomEvent("sahl:remote-published", { detail: { colName } }));
+                        },
+                        function () {}
+                    );
                 });
 
                 db.collection("sahl_pending_ads").onSnapshot(function (snap) {
                     const list = [];
-                    snap.forEach((doc) => {
-                        const d = doc.data();
-                        if (d && typeof d === "object") list.push({ ...d, docId: doc.id });
-                    });
+                    snap.forEach((doc) => list.push({ ...(doc.data() || {}), docId: doc.id }));
                     window.dispatchEvent(new CustomEvent("sahl:remote-pending", { detail: list }));
                 }, function () {});
 
                 db.collection("sahl_orders").onSnapshot(function (snap) {
                     const list = [];
-                    snap.forEach((doc) => {
-                        const d = doc.data();
-                        if (d && typeof d === "object") list.push({ ...d, docId: doc.id });
-                    });
+                    snap.forEach((doc) => list.push({ ...(doc.data() || {}), docId: doc.id }));
                     window.dispatchEvent(new CustomEvent("sahl:remote-orders", { detail: list }));
                 }, function () {});
 
                 db.collection("sahl_notices").onSnapshot(function (snap) {
                     const list = [];
-                    snap.forEach((doc) => {
-                        const d = doc.data();
-                        if (d && typeof d === "object") list.push({ ...d, docId: doc.id });
-                    });
+                    snap.forEach((doc) => list.push({ ...(doc.data() || {}), docId: doc.id }));
                     window.dispatchEvent(new CustomEvent("sahl:remote-notices", { detail: list }));
                 }, function () {});
             } catch (_err) {}
         })();
     </script>
 </body>
-    </html>
+                            </html>
