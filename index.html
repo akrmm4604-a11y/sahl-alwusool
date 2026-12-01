@@ -1592,25 +1592,25 @@
 
             const FIRESTORE_COLLECTIONS = {
                 published: "sahl_published_ads",
-                readSources: ["منشورات", "جاهز", "sahl_published_ads"],
+                readSources: ["طلبات_التطبيق", "منشورات", "جاهز", "sahl_published_ads"],
                 pending: "sahl_pending_ads",
                 orders: "sahl_orders",
                 notices: "sahl_notices"
             };
 
             const STORAGE_KEYS = {
-                published: "sahl_alwusool_pub_v22",
-                pending: "sahl_alwusool_pend_v22",
-                orders: "sahl_alwusool_ord_v22",
-                notices: "sahl_alwusool_not_v22",
-                likes: "sahl_alwusool_likes_v22",
-                userLikedKeys: "sahl_alwusool_user_likes_v22",
-                featuredStores: "sahl_alwusool_featured_v22",
-                deletedIds: "sahl_alwusool_deleted_ids_v22",
-                adminEmail: "sahl_alwusool_adm_email_v22",
-                adminPasscode: "sahl_alwusool_pass_v22",
-                adminSession: "sahl_alwusool_adm_sess_v22",
-                ownerButtonUnlocked: "sahl_alwusool_owner_btn_v22"
+                published: "sahl_alwusool_pub_v23",
+                pending: "sahl_alwusool_pend_v23",
+                orders: "sahl_alwusool_ord_v23",
+                notices: "sahl_alwusool_not_v23",
+                likes: "sahl_alwusool_likes_v23",
+                userLikedKeys: "sahl_alwusool_user_likes_v23",
+                featuredStores: "sahl_alwusool_featured_v23",
+                deletedIds: "sahl_alwusool_deleted_ids_v23",
+                adminEmail: "sahl_alwusool_adm_email_v23",
+                adminPasscode: "sahl_alwusool_pass_v23",
+                adminSession: "sahl_alwusool_adm_sess_v23",
+                ownerButtonUnlocked: "sahl_alwusool_owner_btn_v23"
             };
 
             const CATEGORIES = [
@@ -1806,8 +1806,10 @@
 
                 if (Array.isArray(raw.images)) raw.images.forEach(pushIfValid);
                 if (Array.isArray(raw.صور)) raw.صور.forEach(pushIfValid);
+                if (Array.isArray(raw["معرف الصور"])) raw["معرف الصور"].forEach(pushIfValid);
                 pushIfValid(raw.image);
                 pushIfValid(raw.صورة);
+                pushIfValid(raw["معرف الصور"]);
                 pushIfValid(raw.img);
                 pushIfValid(raw.photo);
 
@@ -1836,11 +1838,12 @@
                     : (Array.isArray(raw.posts) && raw.posts.length > 0 ? raw.posts : []);
                 const firstSubPost = subArray.length > 0 && typeof subArray[0] === "object" ? subArray[0] : null;
 
-                const rawCat = raw.category || raw.فئة || raw.الفئة || (firstSubPost && (firstSubPost.فئة || firstSubPost.category)) || "stores";
+                const rawCat = raw.category || raw.فئة || raw.الفئة || raw["القسم"] || raw["نوع الطلب"] || (firstSubPost && (firstSubPost.فئة || firstSubPost.category)) || "stores";
                 const categoryId = mapCategoryLabelToId(rawCat);
                 const catObj = CATEGORIES.find((c) => c.id === categoryId) || { id: "stores", label: "متاجر" };
 
                 const advertiser = String(
+                    raw["اسم المتجر"] ||
                     raw.advertiser ||
                     raw.متجر ||
                     raw.name ||
@@ -1854,6 +1857,7 @@
                 const title = String(
                     raw.title ||
                     raw.العنوان_الاعلان ||
+                    raw["اسم المتجر"] ||
                     raw.name ||
                     raw.الاسم ||
                     raw.متجر ||
@@ -1866,6 +1870,7 @@
                     raw.address ||
                     raw.العنوان ||
                     raw.المنطقة ||
+                    raw["العنوان"] ||
                     (firstSubPost && (firstSubPost.address || firstSubPost.العنوان || raw.العنوان)) ||
                     "غير محدد"
                 ).trim();
@@ -1873,12 +1878,13 @@
                 const price = String(
                     raw.price ||
                     raw.السعر ||
+                    raw["السعر"] ||
                     raw.flashLabel ||
                     (firstSubPost && (firstSubPost.price || firstSubPost.السعر)) ||
                     "حسب التفاصيل"
                 ).trim();
 
-                const notesPart = String(raw.ملاحظات || (firstSubPost && firstSubPost.ملاحظات) || "").trim();
+                const notesPart = String(raw.ملاحظات || raw["التفاصيل"] || (firstSubPost && firstSubPost.ملاحظات) || "").trim();
                 const descPart = String(raw.description || raw.الوصف || raw.التفاصيل || "").trim();
                 const description = descPart || notesPart || `${title} — ${price}`;
 
@@ -1886,6 +1892,8 @@
                     raw.phone ||
                     raw.orderWhatsapp ||
                     raw.واتساب ||
+                    raw["واتساب"] ||
+                    raw["هاتف العمل"] ||
                     raw.هاتف ||
                     raw.رقم_الهاتف ||
                     raw.رقم ||
@@ -1913,7 +1921,7 @@
                     buildSellerAvatarPlaceholder(advertiser)
                 );
 
-                const numericId = Number(docId);
+                const numericId = Number(docId || raw["الرقم الزمني"]);
                 const fallbackNumeric = Math.abs(
                     String(docId || "").split("").reduce((acc, ch) => ((acc * 31) + ch.charCodeAt(0)) | 0, 7)
                 ) + 100000;
@@ -5270,85 +5278,87 @@
                 apiKey: "AIzaSyBc8gQ2x7L1p9M4v6N0r3T5w8Y2z1A4c7E",
                 authDomain: "sahl-alwusul-app.firebaseapp.com",
                 projectId: "sahl-alwusul-app",
-                storageBucket: "sahl-alwusul-app.appspot.com",
-                messagingSenderId: "904817263541",
-                appId: "1:904817263541:web:7f4c9a2e1b8d6035a91c4e"
+                storageBucket: "sahl-alwusul-app.firebasestorage.app",
+                messagingSenderId: "849201736510",
+                appId: "1:849201736510:web:9f3a7c2e1b4d8a6f0e5c21"
             };
 
+            let db = null;
+            const WATCHED_COLLECTIONS = ["طلبات_التطبيق", "منشورات", "جاهز", "sahl_published_ads"];
+
             try {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(firebaseConfig);
+                if (typeof firebase !== "undefined") {
+                    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+                    db = firebase.firestore(app);
+                    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
                 }
-                const db = firebase.firestore();
+            } catch (_err) {
+                db = null;
+            }
 
-                window.setSahlDoc = async function (colName, docId, dataObj) {
-                    const idStr = String(docId);
-                    await db.collection(colName).doc(idStr).set(dataObj, { merge: true });
-                };
-
-                window.deleteSahlDoc = async function (colName, docId) {
-                    const idStr = String(docId);
-                    await db.collection(colName).doc(idStr).delete();
-                };
-
-                window.getSahlRecords = async function (colName) {
-                    const snap = await db.collection(colName).get();
-                    const rows = [];
-                    snap.forEach((doc) => {
-                        rows.push({ docId: doc.id, id: doc.id, ...doc.data() });
+            window.getSahlRecords = async function (colName) {
+                if (!db) return null;
+                const snap = await db.collection(colName).get();
+                const items = [];
+                snap.forEach((doc) => {
+                    const data = doc.data() || {};
+                    items.push({
+                        id: data.id ?? doc.id,
+                        docId: doc.id,
+                        ...data
                     });
-                    return rows;
-                };
+                });
+                return items;
+            };
 
-                ["منشورات", "جاهز", "sahl_published_ads"].forEach((colName) => {
+            window.setSahlDoc = async function (colName, docId, payload) {
+                if (!db) return;
+                await db.collection(colName).doc(String(docId)).set(payload, { merge: true });
+            };
+
+            window.deleteSahlDoc = async function (colName, docId) {
+                if (!db) return;
+                await db.collection(colName).doc(String(docId)).delete();
+            };
+
+            if (db) {
+                WATCHED_COLLECTIONS.forEach((colName) => {
                     db.collection(colName).onSnapshot(
-                        function (snapshot) {
-                            const items = [];
-                            snapshot.forEach(function (doc) {
-                                items.push({ docId: doc.id, id: doc.id, ...doc.data() });
-                            });
-                            window.dispatchEvent(new CustomEvent("sahl:remote-published", {
-                                detail: { colName, items }
-                            }));
+                        function () {
+                            window.dispatchEvent(new CustomEvent("sahl:remote-published", { detail: { collection: colName } }));
                         },
                         function () {}
                     );
                 });
 
                 db.collection("sahl_pending_ads").onSnapshot(
-                    function (snapshot) {
+                    function (snap) {
                         const items = [];
-                        snapshot.forEach(function (doc) {
-                            items.push({ docId: doc.id, id: doc.id, ...doc.data() });
-                        });
+                        snap.forEach((doc) => items.push({ id: doc.data()?.id ?? doc.id, docId: doc.id, ...doc.data() }));
                         window.dispatchEvent(new CustomEvent("sahl:remote-pending", { detail: items }));
                     },
                     function () {}
                 );
 
                 db.collection("sahl_orders").onSnapshot(
-                    function (snapshot) {
+                    function (snap) {
                         const items = [];
-                        snapshot.forEach(function (doc) {
-                            items.push({ docId: doc.id, id: doc.id, ...doc.data() });
-                        });
+                        snap.forEach((doc) => items.push({ id: doc.data()?.id ?? doc.id, docId: doc.id, ...doc.data() }));
                         window.dispatchEvent(new CustomEvent("sahl:remote-orders", { detail: items }));
                     },
                     function () {}
                 );
 
                 db.collection("sahl_notices").onSnapshot(
-                    function (snapshot) {
+                    function (snap) {
                         const items = [];
-                        snapshot.forEach(function (doc) {
-                            items.push({ docId: doc.id, id: doc.id, ...doc.data() });
-                        });
+                        snap.forEach((doc) => items.push({ id: doc.data()?.id ?? doc.id, docId: doc.id, ...doc.data() }));
                         window.dispatchEvent(new CustomEvent("sahl:remote-notices", { detail: items }));
                     },
                     function () {}
                 );
-            } catch (_err) {}
+            }
         })();
     </script>
 </body>
-                        </html>
+    </html>
